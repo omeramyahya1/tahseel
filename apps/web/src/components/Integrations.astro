@@ -1,0 +1,181 @@
+---
+import mark from "../assets/brand/mark-color.svg";
+import { partnerLogo, partners } from "../config/partners";
+import { type Lang, t } from "../i18n";
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+
+// Diagram space: 1000 × 560. Positions are inline-start based, so RTL mirrors for free.
+const railY = [120, 280, 440];
+const useY = [70, 210, 350, 490];
+const useIcons = [
+  // cart, link, receipt, grid
+  "M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6.2M9 20h.01M17 20h.01",
+  "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  "M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6",
+  "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+];
+const useColors = ["#fde460", "#5170ff", "#00c48c", "#8b5cf6"];
+const inPath = (y: number) => `M240 ${y} C 360 ${y}, 360 280, 430 280`;
+const outPath = (y: number) => `M570 280 C 650 280, 650 ${y}, 750 ${y}`;
+---
+
+<section id="integrations" class="relative overflow-hidden bg-[#fafaf7] py-24 sm:py-32" aria-labelledby="int-title">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <SectionHeading id="int-title" eyebrow={d.integrations.eyebrow} title={d.integrations.title} subtitle={d.integrations.subtitle} center />
+
+    {/* Desktop diagram */}
+    <div class="relative mx-auto mt-16 hidden aspect-[1000/560] max-w-5xl md:block" data-reveal="scale">
+      <svg viewBox="0 0 1000 560" class="diagram absolute inset-0 size-full" aria-hidden="true" fill="none">
+        <defs>
+          <linearGradient id="g-in" x1="0" x2="1">
+            <stop offset="0" stop-color="#fde460" />
+            <stop offset="1" stop-color="#5170ff" />
+          </linearGradient>
+        </defs>
+        {
+          railY.map((y, i) => (
+            <g>
+              <path id={`in-${i}`} d={inPath(y)} stroke="rgb(0 0 0 / 0.08)" stroke-width="2" />
+              <path d={inPath(y)} stroke="url(#g-in)" stroke-width="2" class="flow-line" />
+              <circle r="5" fill="#fde460" stroke="#fff" stroke-width="2">
+                <animateMotion dur="2.6s" repeatCount="indefinite" begin={`${i * 0.7}s`}>
+                  <mpath href={`#in-${i}`} />
+                </animateMotion>
+              </circle>
+            </g>
+          ))
+        }
+        {
+          useY.map((y, i) => (
+            <g>
+              <path id={`out-${i}`} d={outPath(y)} stroke="rgb(0 0 0 / 0.08)" stroke-width="2" />
+              <path d={outPath(y)} stroke="#5170ff" stroke-opacity="0.5" stroke-width="2" class="flow-line" />
+              <circle r="5" fill="#5170ff" stroke="#fff" stroke-width="2">
+                <animateMotion dur="2.2s" repeatCount="indefinite" begin={`${0.4 + i * 0.55}s`}>
+                  <mpath href={`#out-${i}`} />
+                </animateMotion>
+              </circle>
+            </g>
+          ))
+        }
+      </svg>
+
+      {
+        partners.map((p, i) => {
+          const logo = partnerLogo(p.id);
+          return (
+            <div
+              class="absolute flex w-[20%] -translate-y-1/2 flex-col items-center gap-2"
+              style={`inset-inline-start:4%;top:${(railY[i] ?? 0) / 5.6}%`}
+            >
+              <div class="flex h-16 w-full items-center justify-center rounded-2xl border border-ink/8 bg-white px-4 shadow-[0_12px_30px_-18px_rgb(0_0_0/0.3)]">
+                {logo ? (
+                  <img src={logo.src} alt={p.name[lang]} class="max-h-9 w-auto rounded-xl object-contain" loading="lazy" />
+                ) : (
+                  <span class="text-lg font-bold tracking-tight">{p.name[lang]}</span>
+                )}
+              </div>
+              <span class="rounded-full bg-yellow px-2.5 py-0.5 text-xs font-semibold">{d.integrations.comingSoon}</span>
+            </div>
+          );
+        })
+      }
+
+      <div class="absolute top-1/2 left-1/2 -translate-1/2">
+        <span class="hub-ring absolute inset-0 rounded-[2rem] border-2 border-blue/40"></span>
+        <span class="hub-ring absolute inset-0 rounded-[2rem] border-2 border-yellow/70 [animation-delay:1.2s]"></span>
+        <div class="relative flex size-36 flex-col items-center justify-center gap-2 rounded-[2rem] bg-white shadow-[0_30px_60px_-20px_rgb(81_112_255/0.45)] ring-1 ring-ink/5">
+          <img src={mark.src} alt="" class="h-14 w-auto" />
+          <span class="text-sm font-bold">{d.integrations.hub}</span>
+        </div>
+      </div>
+
+      {
+        d.integrations.useCases.map((u, i) => (
+          <div
+            class="absolute flex w-[22%] -translate-y-1/2 items-center gap-3 rounded-2xl border border-ink/8 bg-white p-3 shadow-[0_12px_30px_-18px_rgb(0_0_0/0.3)]"
+            style={`inset-inline-end:2%;top:${(useY[i] ?? 0) / 5.6}%`}
+          >
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-xl" style={`background:${useColors[i]}22;color:${useColors[i] === "#fde460" ? "#000" : useColors[i]}`}>
+              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d={useIcons[i]} />
+              </svg>
+            </span>
+            <span class="text-[0.9375rem] font-semibold">{u}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    {/* Mobile: stacked version */}
+    <div class="mt-12 md:hidden" data-reveal>
+      <ul class="grid grid-cols-3 gap-3">
+        {
+          partners.map((p) => {
+            const logo = partnerLogo(p.id);
+            return (
+              <li class="flex flex-col items-center gap-2">
+                <div class="flex h-14 w-full items-center justify-center rounded-2xl border border-ink/8 bg-white px-2">
+                  {logo ? <img src={logo.src} alt={p.name[lang]} class="max-h-7 w-auto rounded-lg object-contain" loading="lazy" /> : <span class="font-bold">{p.name[lang]}</span>}
+                </div>
+                <span class="rounded-full bg-yellow px-2 py-0.5 text-[0.6875rem] font-semibold">{d.integrations.comingSoon}</span>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <div class="v-flow mx-auto h-12 w-0.5" aria-hidden="true"></div>
+      <div class="mx-auto flex w-fit items-center gap-3 rounded-3xl bg-white px-5 py-4 shadow-[0_20px_40px_-20px_rgb(81_112_255/0.5)] ring-1 ring-ink/5">
+        <img src={mark.src} alt="" class="h-9 w-auto" />
+        <span class="font-bold">{d.integrations.hub}</span>
+      </div>
+      <div class="v-flow v-flow-blue mx-auto h-12 w-0.5" aria-hidden="true"></div>
+      <ul class="grid grid-cols-2 gap-3">
+        {
+          d.integrations.useCases.map((u, i) => (
+            <li class="flex items-center gap-2 rounded-2xl border border-ink/8 bg-white p-3 text-sm font-semibold">
+              <span class="size-2.5 shrink-0 rounded-full" style={`background:${useColors[i]}`}></span>
+              {u}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <p class="mx-auto mt-10 max-w-2xl text-center text-sm text-ink/50" data-reveal>{d.integrations.note}</p>
+  </div>
+</section>
+
+<style>
+  :global([dir="rtl"]) .diagram {
+    transform: scaleX(-1);
+  }
+  .hub-ring {
+    animation: pulse-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  }
+  .v-flow {
+    background: repeating-linear-gradient(to bottom, #fde460 0 6px, transparent 6px 12px);
+    background-size: 100% 24px;
+    animation: v-flow 0.8s linear infinite;
+  }
+  .v-flow-blue {
+    background-image: repeating-linear-gradient(to bottom, #5170ff 0 6px, transparent 6px 12px);
+  }
+  @keyframes v-flow {
+    to {
+      background-position: 0 24px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .diagram circle {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+import lockupDark from "../assets/brand/lockup-color-on-dark.svg";
+import { site } from "../config/site";
+import { homeHref, type Lang, otherLang, t } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const other = otherLang(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="relative overflow-hidden bg-ink text-white">
+  <div aria-hidden="true" class="pointer-events-none absolute -bottom-40 left-1/2 size-[40rem] -translate-x-1/2 rounded-full bg-blue/20 blur-[140px]"></div>
+  <div class="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-12 lg:px-8">
+    <div class="md:col-span-5">
+      <img src={lockupDark.src} alt={lang === "ar" ? "تحصيل" : "Tahseel"} width="120" height="122" class="h-28 w-auto" loading="lazy" />
+      <p class="mt-6 max-w-sm leading-relaxed text-white/60">{d.footer.tagline}</p>
+    </div>
+
+    <nav class="md:col-span-3" aria-label={d.footer.product}>
+      <h2 class="text-sm font-semibold text-white/45">{d.footer.product}</h2>
+      <ul class="mt-4 space-y-3">
+        <li><a class="text-white/80 hover:text-yellow" href="#solutions">{d.nav.solutions}</a></li>
+        <li><a class="text-white/80 hover:text-yellow" href="#developers">{d.nav.developers}</a></li>
+        <li><a class="text-white/80 hover:text-yellow" href="#pricing">{d.nav.pricing}</a></li>
+        <li><a class="text-white/80 hover:text-yellow" href="/docs/">{d.nav.docs}</a></li>
+      </ul>
+    </nav>
+
+    <div class="md:col-span-4">
+      <h2 class="text-sm font-semibold text-white/45">{d.footer.company}</h2>
+      <ul class="mt-4 space-y-3 text-white/80">
+        <li><a class="hover:text-yellow" href={`mailto:${site.email}`} dir="ltr">{site.email}</a></li>
+        <li><span dir="ltr" style="unicode-bidi:isolate">{site.phone}</span></li>
+        <li>{site.hq[lang]}</li>
+        <li><a class="hover:text-yellow" href={homeHref(other)} hreflang={other} lang={other}>{d.nav.otherLang}</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="relative border-t border-white/10">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-white/50 sm:px-6 lg:px-8">
+      <p>© {year} {lang === "ar" ? "تحصيل" : "Tahseel"}. {d.footer.rights}</p>
+      <ul class="flex gap-6">
+        <li><a class="hover:text-white" href="#">{d.footer.privacy}</a></li>
+        <li><a class="hover:text-white" href="#">{d.footer.terms}</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>

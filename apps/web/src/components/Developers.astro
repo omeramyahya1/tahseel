@@ -1,0 +1,281 @@
+---
+import { type Lang, t } from "../i18n";
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const dev = d.developers;
+
+// Snippets mirror the real API: server/src/http/routes/payment-intents.ts
+// and server/src/modules/webhooks/signature.ts. API host is a placeholder.
+const curl = `curl https://api.tahseel.example/v1/payment_intents \\
+  -H "Authorization: Bearer sk_test_..." \\
+  -H "Idempotency-Key: order-1042" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "amount": 4500000,
+    "currency": "SDG",
+    "merchant_reference": "order-1042"
+  }'`;
+
+const node = `const res = await fetch("https://api.tahseel.example/v1/payment_intents", {
+  method: "POST",
+  headers: {
+    Authorization: \`Bearer \${process.env.TAHSEEL_SECRET_KEY}\`,
+    "Idempotency-Key": "order-1042", // safe to retry
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    amount: 4500000, // piasters: 45,000.00 SDG
+    currency: "SDG",
+    merchant_reference: "order-1042",
+  }),
+});
+const intent = await res.json(); // { id: "pi_01J…", status: "requires_confirmation" }`;
+
+const webhook = `import { createHmac, timingSafeEqual } from "node:crypto";
+
+// Header: Tahseel-Signature: t=<unix>,v1=<hex>
+function verify(secret, rawBody, header) {
+  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=")));
+  const age = Math.abs(Date.now() / 1000 - Number(parts.t));
+  if (age > 300) return false; // reject replays
+  const expected = createHmac("sha256", secret)
+    .update(\`\${parts.t}.\${rawBody}\`)
+    .digest("hex");
+  return timingSafeEqual(Buffer.from(expected), Buffer.from(parts.v1 ?? ""));
+}`;
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function highlight(code: string): string {
+  const re =
+    /((?<![:\w])\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'[^']*'|`(?:[^`\\]|\\.)*`)|\b(const|await|import|from|return|if|function|curl)\b|(-[dH]\b)|\b(\d+)\b/g;
+  let out = "";
+  let last = 0;
+  for (const m of code.matchAll(re)) {
+    out += esc(code.slice(last, m.index));
+    const [tok] = m;
+    const cls = m[1]
+      ? "tk-c"
+      : m[2]
+        ? "tk-s"
+        : m[3]
+          ? "tk-k"
+          : m[4]
+            ? "tk-f"
+            : "tk-n";
+    out += `<span class="${cls}">${esc(tok)}</span>`;
+    last = m.index + tok.length;
+  }
+  return out + esc(code.slice(last));
+}
+
+const tabs = [
+  { id: "curl", label: "cURL", title: dev.createTab, html: highlight(curl) },
+  { id: "node", label: "Node.js", title: dev.createTab, html: highlight(node) },
+  {
+    id: "webhook",
+    label: dev.webhookTab,
+    title: dev.webhookTab,
+    html: highlight(webhook),
+  },
+];
+const icons = [
+  "M8 7a5 5 0 0 1 8 0M12 3v4M7 21h10M9 17l3-6 3 6", // key-ish
+  "M4 6h16M4 12h10M4 18h7M18 15l3 3-3 3",
+  "M9 12l2 2 4-4M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z",
+];
+---
+
+<section id="developers" class="relative overflow-hidden bg-ink py-24 text-white sm:py-32" aria-labelledby="dev-title">
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+    <div class="absolute -top-40 start-1/3 size-[36rem] rounded-full bg-blue/25 blur-[120px]"></div>
+    <div class="absolute -bottom-48 -end-20 size-[30rem] rounded-full bg-yellow/15 blur-[120px]"></div>
+    <div class="absolute inset-0 [background-image:radial-gradient(circle_at_1px_1px,rgb(255_255_255/0.07)_1px,transparent_0)] [background-size:22px_22px]"></div>
+  </div>
+
+  <div class="relative mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+    <div class="lg:col-span-5">
+      <SectionHeading id="dev-title" eyebrow={dev.eyebrow} title={dev.title} subtitle={dev.subtitle} dark />
+
+      <ul class="mt-10 space-y-6" data-reveal-group>
+        {
+          dev.points.map((p, i) => (
+            <li class="flex gap-4" data-reveal>
+              <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/8 text-yellow ring-1 ring-white/10">
+                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={icons[i]} />
+                </svg>
+              </span>
+              <div>
+                <h3 class="font-semibold">{p.title}</h3>
+                <p class="mt-1 leading-relaxed text-white/60">{p.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      <a href="/docs/" class="group mt-10 inline-flex items-center gap-2 rounded-full bg-yellow px-6 py-3.5 font-semibold text-ink transition-transform hover:-translate-y-0.5" data-reveal>
+        {dev.cta}
+        <svg viewBox="0 0 20 20" class="flip-rtl size-4" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M4 10h11M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </a>
+    </div>
+
+    <div class="min-w-0 lg:col-span-7" data-reveal="scale">
+      <div class="code-window overflow-hidden rounded-2xl bg-[#0d0f17] shadow-[0_40px_80px_-30px_rgb(81_112_255/0.5)] ring-1 ring-white/10" data-tabs>
+        <div class="flex items-center gap-4 border-b border-white/10 px-4" dir="ltr">
+          <span class="flex gap-1.5" aria-hidden="true">
+            <span class="size-3 rounded-full bg-coral/80"></span>
+            <span class="size-3 rounded-full bg-yellow/80"></span>
+            <span class="size-3 rounded-full bg-emerald/80"></span>
+          </span>
+          <div role="tablist" aria-label={dev.eyebrow} class="flex gap-1 overflow-x-auto">
+            {
+              tabs.map((tab, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`tab-${tab.id}`}
+                  aria-controls={`panel-${tab.id}`}
+                  aria-selected={i === 0 ? "true" : "false"}
+                  tabindex={i === 0 ? 0 : -1}
+                  class="relative shrink-0 px-3 py-3.5 text-sm font-medium whitespace-nowrap text-white/50 transition-colors hover:text-white aria-selected:text-white aria-selected:after:absolute aria-selected:after:inset-x-3 aria-selected:after:bottom-0 aria-selected:after:h-0.5 aria-selected:after:rounded aria-selected:after:bg-yellow"
+                >
+                  {tab.label}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+        {
+          tabs.map((tab, i) => (
+            <div role="tabpanel" id={`panel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} hidden={i !== 0} dir="ltr">
+              <pre class="overflow-x-auto p-5 text-[0.8125rem] leading-6 text-[#d6dcf5] sm:p-6" tabindex="0"><code set:html={tab.html} /></pre>
+            </div>
+          ))
+        }
+        <div class="flex flex-wrap items-center gap-3 border-t border-white/10 px-5 py-3.5 font-mono text-xs text-white/60" dir="ltr" aria-hidden="true">
+          <span class="text-emerald">200 OK</span>
+          <span>pi_01JDZ8Q0Y3M7S5K2V4T6W8X0YZ</span>
+          <span class="relative ms-auto inline-flex h-6 w-44 justify-end">
+            <span class="st st-1 absolute end-0 rounded-full bg-white/10 px-2.5 py-1">requires_confirmation</span>
+            <span class="st st-2 absolute end-0 rounded-full bg-yellow/20 px-2.5 py-1 text-yellow">processing</span>
+            <span class="st st-3 absolute end-0 rounded-full bg-emerald/20 px-2.5 py-1 text-emerald">succeeded</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .code-window :global(.tk-c) {
+    color: #6b7394;
+    font-style: italic;
+  }
+  .code-window :global(.tk-s) {
+    color: #fde460;
+  }
+  .code-window :global(.tk-k) {
+    color: #8fa2ff;
+  }
+  .code-window :global(.tk-f) {
+    color: #22d3ee;
+  }
+  .code-window :global(.tk-n) {
+    color: #00c48c;
+  }
+
+  .st {
+    opacity: 0;
+  }
+  .st-1 {
+    animation: st-1 7.5s infinite;
+  }
+  .st-2 {
+    animation: st-2 7.5s infinite;
+  }
+  .st-3 {
+    animation: st-3 7.5s infinite;
+  }
+  @keyframes st-1 {
+    0%,
+    28% {
+      opacity: 1;
+    }
+    33%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes st-2 {
+    0%,
+    30% {
+      opacity: 0;
+    }
+    35%,
+    61% {
+      opacity: 1;
+    }
+    66%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes st-3 {
+    0%,
+    63% {
+      opacity: 0;
+      scale: 0.9;
+    }
+    68%,
+    96% {
+      opacity: 1;
+      scale: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st-3 {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  // Accessible tabs: click + arrow keys (always LTR inside the code window).
+  for (const root of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute("aria-controls") ?? "");
+        if (panel) panel.hidden = !on;
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (e) => {
+        const dirn = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!dirn) return;
+        const next = tabs[(i + dirn + tabs.length) % tabs.length];
+        if (next) {
+          select(next);
+          next.focus();
+        }
+      });
+    });
+  }
+</script>

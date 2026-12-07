@@ -1,0 +1,37 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  center?: boolean;
+  dark?: boolean;
+  id?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  subtitle,
+  center = false,
+  dark = false,
+  id,
+} = Astro.props;
+---
+
+<div class:list={["max-w-3xl", center && "mx-auto text-center"]} data-reveal-group>
+  <p class:list={["eyebrow", dark && "!text-yellow"]} data-reveal>{eyebrow}</p>
+  <h2
+    id={id}
+    class:list={["mt-4 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-5xl", dark && "text-white"]}
+    data-reveal
+  >
+    {title}
+  </h2>
+  {
+    subtitle && (
+      <p class:list={["mt-5 text-lg leading-relaxed text-pretty", dark ? "text-white/65" : "text-ink/65"]} data-reveal>
+        {subtitle}
+      </p>
+    )
+  }
+</div>

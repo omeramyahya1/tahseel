@@ -1,0 +1,78 @@
+---
+import { site, telHref, waHref } from "../config/site";
+import { type Lang, t } from "../i18n";
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = t(lang).contact;
+
+const items = [
+  {
+    label: c.email,
+    value: site.email,
+    href: `mailto:${site.email}`,
+    ltr: true,
+    color: "#5170ff",
+    icon: "M4 6h16v12H4zM4 7l8 6 8-6",
+  },
+  {
+    label: c.phone,
+    value: site.phone,
+    href: telHref(site.phone),
+    ltr: true,
+    color: "#00c48c",
+    icon: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z",
+  },
+  {
+    label: c.whatsapp,
+    value: site.whatsapp,
+    href: waHref(site.whatsapp),
+    ltr: true,
+    color: "#22c55e",
+    icon: "M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12zM9 9c0 3 3 6 6 6",
+  },
+  {
+    label: c.hq,
+    value: site.hq[lang],
+    href: `https://www.openstreetmap.org/search?query=${encodeURIComponent("Port Sudan")}`,
+    ltr: false,
+    color: "#ff5a4e",
+    icon: "M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  },
+];
+---
+
+<section id="contact" class="relative py-24 sm:py-32" aria-labelledby="contact-title">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <SectionHeading id="contact-title" eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} center />
+
+    <ul class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-reveal-group>
+      {
+        items.map((it) => (
+          <li data-reveal>
+            <a
+              href={it.href}
+              target={it.href.startsWith("http") ? "_blank" : undefined}
+              rel={it.href.startsWith("http") ? "noopener noreferrer" : undefined}
+              class="group flex h-full flex-col rounded-3xl border border-ink/8 bg-white p-6 transition-all hover:-translate-y-1 hover:border-ink/15 hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.3)]"
+            >
+              <span class="flex size-12 items-center justify-center rounded-2xl text-white transition-transform group-hover:scale-110" style={`background:${it.color}`}>
+                <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={it.icon} />
+                </svg>
+              </span>
+              <span class="mt-6 text-sm font-medium text-ink/55">{it.label}</span>
+              <span class="mt-1 text-lg font-semibold break-words" dir={it.ltr ? "ltr" : undefined} style={it.ltr ? "text-align:start;unicode-bidi:isolate" : undefined}>
+                {it.value}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

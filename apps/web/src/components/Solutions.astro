@@ -1,0 +1,335 @@
+---
+import mark from "../assets/brand/mark-color.svg";
+import { type Lang, num, t } from "../i18n";
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+const s = d.solutions;
+const cur = lang === "ar" ? "ج.س" : "SDG";
+
+// Decorative QR-like pattern (not a real code): deterministic 21×21 grid.
+const N = 21;
+let seed = 7;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const inFinder = (x: number, y: number) =>
+  (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+const cells: [number, number][] = [];
+for (let y = 0; y < N; y++)
+  for (let x = 0; x < N; x++)
+    if (!inFinder(x, y) && rand() > 0.52) cells.push([x, y]);
+const finders: [number, number][] = [
+  [0, 0],
+  [N - 7, 0],
+  [0, N - 7],
+];
+
+const bills = [
+  {
+    name: lang === "ar" ? "أحمد · الصف الثالث" : "Ahmed · Grade 3",
+    amt: 150000,
+  },
+  {
+    name: lang === "ar" ? "سارة · الصف الخامس" : "Sara · Grade 5",
+    amt: 180000,
+  },
+  {
+    name: lang === "ar" ? "يوسف · الصف الأول" : "Yousif · Grade 1",
+    amt: 120000,
+  },
+  {
+    name: lang === "ar" ? "مريم · الصف الرابع" : "Mariam · Grade 4",
+    amt: 165000,
+  },
+];
+const sellerColors = [
+  "#fde460",
+  "#5170ff",
+  "#00c48c",
+  "#ff5a4e",
+  "#8b5cf6",
+  "#22d3ee",
+];
+
+const card =
+  "group relative flex flex-col overflow-hidden rounded-3xl border border-ink/8 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_24px_48px_-28px_rgb(0_0_0/0.25)] transition-shadow hover:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_32px_64px_-28px_rgb(81_112_255/0.4)]";
+const visual = "relative flex h-60 items-center justify-center overflow-hidden";
+---
+
+<section id="solutions" class="relative py-24 sm:py-32" aria-labelledby="sol-title">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <SectionHeading id="sol-title" eyebrow={s.eyebrow} title={s.title} subtitle={s.subtitle} />
+
+    <div class="mt-14 grid gap-5 md:grid-cols-6" data-reveal-group>
+      {/* E-commerce */}
+      <article class:list={[card, "md:col-span-4"]} data-reveal>
+        <div class:list={[visual, "bg-gradient-to-br from-yellow-soft via-white to-blue-soft"]} aria-hidden="true">
+          <div class="dot-grid absolute inset-0 opacity-60"></div>
+          <div class="relative w-72 rounded-2xl bg-white p-5 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.35)] ring-1 ring-ink/5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold">{s.ecommerce.orderLabel}</span>
+              <img src={mark.src} alt="" class="h-5 w-auto" />
+            </div>
+            <p class="mt-3 text-3xl font-bold tracking-tight">
+              {num(lang, 45000)} <span class="text-base font-semibold text-ink/50">{cur}</span>
+            </p>
+            <div class="mt-4 h-1.5 overflow-hidden rounded-full bg-ink/8">
+              <div class="ec-bar h-full rounded-full bg-gradient-to-r from-yellow to-blue"></div>
+            </div>
+            <div class="relative mt-4 h-7">
+              <span class="ec-pending absolute inset-y-0 start-0 inline-flex items-center gap-1.5 rounded-full bg-yellow/40 px-3 text-xs font-semibold">
+                <span class="size-1.5 animate-pulse rounded-full bg-ink"></span>{s.ecommerce.pending}
+              </span>
+              <span class="ec-paid absolute inset-y-0 start-0 inline-flex items-center gap-1.5 rounded-full bg-emerald/15 px-3 text-xs font-semibold text-[#007a57]">
+                <svg viewBox="0 0 16 16" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3.5 8.5l3 3 6-7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                {s.ecommerce.paid}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="p-7">
+          <h3 class="text-xl font-semibold">{s.ecommerce.title}</h3>
+          <p class="mt-2 max-w-lg leading-relaxed text-ink/65">{s.ecommerce.body}</p>
+        </div>
+      </article>
+
+      {/* Payment links */}
+      <article class:list={[card, "md:col-span-2"]} data-reveal>
+        <div class:list={[visual, "flex-col gap-4 bg-ink"]} aria-hidden="true">
+          <div class="relative rounded-2xl bg-white p-3">
+            <svg viewBox={`-1 -1 ${N + 2} ${N + 2}`} class="size-32" shape-rendering="crispEdges">
+              {cells.map(([x, y]) => <rect x={x} y={y} width="1" height="1" fill="#000" />)}
+              {
+                finders.map(([x, y]) => (
+                  <g>
+                    <rect x={x} y={y} width="7" height="7" fill="#000" />
+                    <rect x={x + 1} y={y + 1} width="5" height="5" fill="#fff" />
+                    <rect x={x + 2} y={y + 2} width="3" height="3" fill="#5170ff" />
+                  </g>
+                ))
+              }
+            </svg>
+            <span class="qr-scan absolute inset-x-2 h-0.5 rounded bg-yellow shadow-[0_0_12px_2px_#fde460]"></span>
+          </div>
+          <span class="share-pill inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white ring-1 ring-white/20 backdrop-blur" dir="ltr">
+            <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            …/pay/8F3K2
+          </span>
+        </div>
+        <div class="p-7">
+          <h3 class="text-xl font-semibold">{s.links.title}</h3>
+          <p class="mt-2 leading-relaxed text-ink/65">{s.links.body}</p>
+        </div>
+      </article>
+
+      {/* Bills / schools */}
+      <article class:list={[card, "md:col-span-2"]} data-reveal>
+        <div class:list={[visual, "bg-gradient-to-b from-[#f2fffa] to-white px-5"]} aria-hidden="true">
+          <ul class="w-full max-w-xs space-y-2">
+            {
+              bills.map((b, i) => (
+                <li class="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 text-sm shadow-[0_6px_16px_-10px_rgb(0_0_0/0.3)] ring-1 ring-ink/5">
+                  <span class="truncate font-medium">{b.name}</span>
+                  <span class="relative h-6 w-16 shrink-0" style={`--i:${i}`}>
+                    <span class="bill-due absolute inset-0 flex items-center justify-center rounded-full bg-coral/12 text-xs font-semibold text-[#c2261b]">{s.bills.due}</span>
+                    <span class="bill-paid absolute inset-0 flex items-center justify-center rounded-full bg-emerald/15 text-xs font-semibold text-[#007a57]">{s.bills.paid}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="p-7">
+          <h3 class="text-xl font-semibold">{s.bills.title}</h3>
+          <p class="mt-2 leading-relaxed text-ink/65">{s.bills.body}</p>
+        </div>
+      </article>
+
+      {/* Marketplaces */}
+      <article class:list={[card, "md:col-span-4"]} data-reveal>
+        <div class:list={[visual, "bg-gradient-to-br from-blue-soft via-white to-[#f3efff]"]} aria-hidden="true">
+          <div class="relative size-56">
+            <svg viewBox="0 0 200 200" class="absolute inset-0 size-full" fill="none">
+              {
+                sellerColors.map((c, i) => {
+                  const a = (i / sellerColors.length) * Math.PI * 2 - Math.PI / 2;
+                  const x = 100 + Math.cos(a) * 82;
+                  const y = 100 + Math.sin(a) * 82;
+                  return (
+                    <g>
+                      <path id={`mk-${i}`} d={`M100 100 L${x.toFixed(1)} ${y.toFixed(1)}`} stroke="rgb(0 0 0 / 0.1)" stroke-width="1.5" />
+                      <path d={`M100 100 L${x.toFixed(1)} ${y.toFixed(1)}`} stroke={c} stroke-width="1.5" class="flow-line" />
+                      <circle r="3.5" fill={c} class="mk-dot">
+                        <animateMotion dur="1.8s" repeatCount="indefinite" begin={`${i * 0.3}s`}>
+                          <mpath href={`#mk-${i}`} />
+                        </animateMotion>
+                      </circle>
+                    </g>
+                  );
+                })
+              }
+            </svg>
+            {
+              sellerColors.map((c, i) => {
+                const a = (i / sellerColors.length) * Math.PI * 2 - Math.PI / 2;
+                return (
+                  <span
+                    class="absolute flex size-11 -translate-1/2 items-center justify-center rounded-2xl bg-white shadow-[0_10px_24px_-12px_rgb(0_0_0/0.35)] ring-1 ring-ink/5"
+                    style={`left:${50 + Math.cos(a) * 41}%;top:${50 + Math.sin(a) * 41}%`}
+                  >
+                    <span class="size-4 rounded-md" style={`background:${c}`}></span>
+                  </span>
+                );
+              })
+            }
+            <span class="absolute top-1/2 left-1/2 flex size-16 -translate-1/2 items-center justify-center rounded-2xl bg-ink shadow-xl">
+              <img src={mark.src} alt="" class="h-8 w-auto" />
+            </span>
+          </div>
+        </div>
+        <div class="p-7">
+          <div class="flex flex-wrap items-center gap-3">
+            <h3 class="text-xl font-semibold">{s.marketplaces.title}</h3>
+            <span class="rounded-full bg-violet/12 px-2.5 py-0.5 text-xs font-semibold text-[#6b3fd9]">{s.comingSoon}</span>
+          </div>
+          <p class="mt-2 max-w-lg leading-relaxed text-ink/65">{s.marketplaces.body}</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* E-commerce: pending → paid loop (6s). */
+  .ec-bar {
+    animation: ec-bar 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    transform-origin: left;
+  }
+  :global([dir="rtl"]) .ec-bar {
+    transform-origin: right;
+  }
+  .ec-pending {
+    animation: ec-pending 6s infinite;
+  }
+  .ec-paid {
+    animation: ec-paid 6s infinite;
+  }
+  @keyframes ec-bar {
+    0%,
+    10% {
+      transform: scaleX(0.05);
+    }
+    55%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes ec-pending {
+    0%,
+    55% {
+      opacity: 1;
+      translate: 0 0;
+    }
+    62%,
+    100% {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+  @keyframes ec-paid {
+    0%,
+    55% {
+      opacity: 0;
+      translate: 0 8px;
+      scale: 0.9;
+    }
+    62%,
+    96% {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Payment link: QR scan line. */
+  .qr-scan {
+    animation: qr-scan 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes qr-scan {
+    from {
+      top: 0.75rem;
+    }
+    to {
+      top: calc(100% - 0.75rem);
+    }
+  }
+  .share-pill {
+    animation: float-y 3s ease-in-out infinite;
+  }
+
+  /* Bills: each row flips due → paid in turn (8s loop). */
+  .bill-due {
+    animation: bill-due 8s calc(var(--i) * 0.9s) infinite;
+  }
+  .bill-paid {
+    opacity: 0;
+    animation: bill-paid 8s calc(var(--i) * 0.9s) infinite;
+  }
+  @keyframes bill-due {
+    0%,
+    20% {
+      opacity: 1;
+      scale: 1;
+    }
+    26%,
+    90% {
+      opacity: 0;
+      scale: 0.8;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes bill-paid {
+    0%,
+    20% {
+      opacity: 0;
+      scale: 0.8;
+    }
+    26%,
+    90% {
+      opacity: 1;
+      scale: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ec-pending,
+    .bill-due {
+      opacity: 0;
+    }
+    .ec-paid,
+    .bill-paid {
+      opacity: 1;
+    }
+    .ec-bar {
+      transform: none;
+    }
+    .mk-dot {
+      display: none;
+    }
+  }
+</style>
