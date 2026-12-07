@@ -101,7 +101,8 @@ export function startHeroNetwork(canvas: HTMLCanvasElement): void {
   const font = getComputedStyle(document.body).fontFamily;
   const money = new Intl.NumberFormat(lang === "ar" ? "ar-SD" : "en-US");
   const currency = lang === "ar" ? "ج.س" : "SDG";
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reduced = motionQuery.matches;
 
   let W = 0;
   let H = 0;
@@ -537,6 +538,19 @@ export function startHeroNetwork(canvas: HTMLCanvasElement): void {
     if (visible) play();
     else pause();
   }).observe(canvas);
+
+  // A still frame never redraws on its own: repaint once late fonts arrive.
+  document.fonts.addEventListener("loadingdone", () => {
+    if (!raf) draw();
+  });
+
+  motionQuery.addEventListener("change", () => {
+    reduced = motionQuery.matches;
+    if (reduced) {
+      pause();
+      draw();
+    } else play();
+  });
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pause();
