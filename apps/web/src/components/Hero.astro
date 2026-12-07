@@ -8,7 +8,9 @@ interface Props {
 
 const { lang } = Astro.props;
 const d = t(lang);
-const rails = JSON.stringify(partners.map((p) => p.name[lang]));
+const rails = JSON.stringify(
+  partners.map((p) => `${p.name[lang]} · ${d.integrations.comingSoon}`),
+);
 ---
 
 <section class="hero relative isolate overflow-hidden pt-28 pb-16 sm:pt-32 lg:pb-24">

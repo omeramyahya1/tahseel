@@ -142,7 +142,7 @@ export const en: Dict = {
         body: "Customers pay straight into your account. We never hold your funds.",
       },
       {
-        title: "Built to CBoS standards",
+        title: "Designed around CBoS requirements",
         body: "Designed to align with Central Bank of Sudan requirements and ISO 20022.",
       },
     ],
