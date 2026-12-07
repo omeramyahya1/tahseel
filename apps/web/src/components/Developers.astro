@@ -158,7 +158,7 @@ const icons = [
         </div>
         {
           tabs.map((tab, i) => (
-            <div role="tabpanel" id={`panel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} hidden={i !== 0} dir="ltr">
+            <div role="tabpanel" id={`panel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} data-tab-pending={i !== 0 ? "" : undefined} dir="ltr">
               <pre class="overflow-x-auto p-5 text-[0.8125rem] leading-6 text-[#d6dcf5] sm:p-6" tabindex="0"><code set:html={tab.html} /></pre>
             </div>
           ))
@@ -178,6 +178,11 @@ const icons = [
 </section>
 
 <style>
+  /* Without JS every example stays visible; with JS only the selected one. */
+  :global(.js) [data-tab-pending] {
+    display: none;
+  }
+
   .code-window :global(.tk-c) {
     color: #6b7394;
     font-style: italic;
@@ -266,6 +271,9 @@ const icons = [
         if (panel) panel.hidden = !on;
       }
     };
+    const initial = tabs.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs[0];
+    if (initial) select(initial);
+    for (const panel of root.querySelectorAll("[data-tab-pending]")) panel.removeAttribute("data-tab-pending");
     tabs.forEach((tab, i) => {
       tab.addEventListener("click", () => select(tab));
       tab.addEventListener("keydown", (e) => {
