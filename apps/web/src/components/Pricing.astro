@@ -13,7 +13,7 @@ const p = t(lang).pricing;
   <div class="pricing-card relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-yellow px-6 py-16 sm:px-12 lg:py-20" data-reveal="scale">
     <div aria-hidden="true" class="pointer-events-none absolute inset-0">
       <div class="absolute -end-24 -top-24 size-96 rounded-full bg-white/40 blur-3xl"></div>
-      <svg class="absolute end-0 bottom-0 h-full opacity-[0.12]" viewBox="0 0 369 549" fill="#000">
+      <svg class="flip-rtl absolute end-0 bottom-0 h-full opacity-[0.12]" viewBox="0 0 369 549" fill="#000">
         <path d="M2.2 109v185.5H109V42.7zM109 546.5l106.7-66.5V294.5H109zM152.7 68.5V254h106.8V2zM259.5 254v251.8l106.8-66.3V254z"></path>
       </svg>
     </div>
@@ -46,9 +46,3 @@ const p = t(lang).pricing;
     </div>
   </div>
 </section>
-
-<style>
-  :global([dir="rtl"]) .pricing-card svg {
-    transform: scaleX(-1);
-  }
-</style>
