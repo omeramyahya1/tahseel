@@ -114,6 +114,18 @@ docs/adr         architecture decision records
 
 Merchant onboarding and KYC belong in `apps/dashboard`, never in the public marketing site.
 
+### Marketing site (`apps/web`)
+
+- One landing page in two locales: Arabic (RTL) at `/` and English (LTR) at `/en/`. Both are `src/components/Landing.astro` with a `lang` prop. Copy lives in `src/i18n/ar.ts` (the source shape) and `en.ts` (typed `Dict`, so a missing key fails typecheck).
+- There's **no Astro `i18n` block**, because Starlight would inherit it. Starlight's root locale is `lang: "en-US"` on purpose: with plain `en`, Astro's i18n middleware returns 404 for `/en/`. Docs stay English-only at `/docs/` with the brand theme in `src/styles/starlight.css`.
+- Styling is Tailwind 4 (`src/styles/global.css` `@theme` holds the brand tokens: yellow `#fde460`, blue `#5170ff`, black, gray `#b4b4b4`, white, plus vibrant accents). Use logical utilities (`ms-`/`me-`/`start-`/`end-`) so RTL works. Yellow is never used for text on white, and small blue text uses `blue-deep`.
+- Fonts are self-hosted: Inter (Latin) and IBM Plex Sans Arabic (Arabic subset). The logo's own fonts are **only** in the logo SVGs (outlined paths) and never used elsewhere.
+- Brand assets are in `src/assets/brand/` (cropped from the originals: lockups, mark, Arabic wordmark, Latin wordmark, light/dark variants). Render them as `<img>`, not inline, because their internal clipPath ids would collide.
+- Partner logos (Bankak, Fawry, Cashi) go in `src/assets/partners/<id>.svg|png|webp`, used only with written permission. A missing file falls back to a name chip (`src/config/partners.ts`). Every partner mention says "coming soon" until the integration is live and CBoS-approved. Copy never claims a licence, certification or partnership.
+- Contact details are placeholders in `src/config/site.ts` (HQ: Port Sudan). There's no contact form, so no backend.
+- Motion is plain CSS, IntersectionObserver and Canvas, with no animation library. Add `data-reveal` (and `data-reveal-group` on a parent for stagger) for scroll reveals (`src/scripts/reveal.ts`). The hero is a canvas payment network (`src/scripts/hero-network.ts`) that mirrors in RTL and pauses off-screen. Everything must respect `prefers-reduced-motion` and stay visible without JS.
+- Code samples in the Developers section mirror the real API (`/v1/payment_intents`, `Idempotency-Key`, `Tahseel-Signature`). Keep them in sync when the API changes.
+
 ## Stack
 
 - **Server:** Hono, postgres.js, Drizzle ORM, Drizzle Kit (migrations in `server/migrations`, schema in `server/src/db/schema.ts`), Zod v4. The plan is `@hono/zod-openapi` (code-first OpenAPI, which feeds the docs and the SDK).
@@ -122,7 +134,7 @@ Merchant onboarding and KYC belong in `apps/dashboard`, never in the public mark
 - **Crypto:** all key operations go through `KeyProvider` (`server/src/crypto/keys.ts`): HMAC for API keys, AES-256-GCM for stored secrets. It's env-backed today and is the seam for an HSM/KMS later.
 - **DB access:** `createDb()` and `withTx()` in `server/src/db/client.ts`. BIGINT comes back as `bigint`; `withTx` retries serialization and deadlock errors. Module functions take a `Db`/`Tx` argument instead of importing a singleton.
 - **Frontend:** React 19, Vite 8, Tailwind 4 (`@tailwindcss/vite`).
-- **Lint/format:** Biome (`biome.json`). Markdown is excluded from Biome. Two-space indent, double quotes.
+- **Lint/format:** Biome (`biome.json`). Markdown and SVG are excluded from Biome, Tailwind directives are enabled, and `.astro` files turn off the unused-variable/import rules (Biome can't see template usage). Two-space indent, double quotes.
 - **TypeScript:** 7 everywhere except `apps/web`, which pins TS 6 because `astro check` doesn't support TS 7. Shared strict settings in `tsconfig.base.json` (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`).
 - `apps/web` runs Astro on the Bun runtime (`bun --bun astro …`), because Astro 7.4 needs Node ≥ 22.23.4.
 
