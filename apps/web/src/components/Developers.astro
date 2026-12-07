@@ -42,12 +42,13 @@ const webhook = `import { createHmac, timingSafeEqual } from "node:crypto";
 // Header: Tahseel-Signature: t=<unix>,v1=<hex>
 function verify(secret, rawBody, header) {
   const parts = Object.fromEntries(header.split(",").map((p) => p.split("=")));
-  const age = Math.abs(Date.now() / 1000 - Number(parts.t));
-  if (age > 300) return false; // reject replays
+  const t = Number(parts.t);
+  if (!Number.isFinite(t) || Math.abs(Date.now() / 1000 - t) > 300) return false; // reject replays
   const expected = createHmac("sha256", secret)
     .update(\`\${parts.t}.\${rawBody}\`)
-    .digest("hex");
-  return timingSafeEqual(Buffer.from(expected), Buffer.from(parts.v1 ?? ""));
+    .digest();
+  const given = Buffer.from(parts.v1 ?? "", "hex");
+  return given.length === expected.length && timingSafeEqual(given, expected);
 }`;
 
 const esc = (s: string) =>
