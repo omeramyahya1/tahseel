@@ -135,7 +135,7 @@ Tahseel-Signature: t=1795255000,v1=5f2b…(64 hex characters)
 - `t` is the send time (Unix seconds).
 - `v1` is `HMAC-SHA256(secret, "<t>.<raw request body>")`.
 
-The merchant recomputes `v1` with their secret over the exact raw body. If it matches, and `t` is within 5 minutes of now (so old messages can't be replayed), the webhook is genuine. Tahseel's own reference check is `verifyWebhookSignature()` in `server/src/modules/webhooks/signature.ts`.
+The merchant recomputes `v1` with their secret over the exact raw body. If it matches, and `t` is within 5 minutes of now (so old messages can't be replayed), the webhook is genuine. Tahseel's own reference check is `verifyWebhookSignature()` in `server/src/modules/webhooks/signature.ts`. The website's Developers section shows the same check in Node.js for merchants to copy. Keep it in step with the server ([11-marketing-site.md](11-marketing-site.md)).
 
 ### Other webhook rules
 - At most **16 endpoints** per merchant per mode.

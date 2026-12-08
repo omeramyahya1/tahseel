@@ -22,5 +22,3 @@ npm-debug.log*
 .DS_Store
 .claude/settings.json
 CLAUDE.local.md
-
-docs/
