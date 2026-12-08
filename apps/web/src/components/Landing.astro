@@ -1,0 +1,35 @@
+---
+import type { Lang } from "../i18n";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Contact from "./Contact.astro";
+import Developers from "./Developers.astro";
+import Footer from "./Footer.astro";
+import Header from "./Header.astro";
+import Hero from "./Hero.astro";
+import HowItWorks from "./HowItWorks.astro";
+import Integrations from "./Integrations.astro";
+import Pricing from "./Pricing.astro";
+import Solutions from "./Solutions.astro";
+import Trust from "./Trust.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<BaseLayout lang={lang}>
+  <Header lang={lang} />
+  <main id="main">
+    <Hero lang={lang} />
+    <HowItWorks lang={lang} />
+    <Integrations lang={lang} />
+    <Solutions lang={lang} />
+    <Developers lang={lang} />
+    <Trust lang={lang} />
+    <Pricing lang={lang} />
+    <Contact lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</BaseLayout>

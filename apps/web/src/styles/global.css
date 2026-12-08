@@ -1,0 +1,208 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+/* Arabic subset only: Inter covers Latin. */
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+
+@theme {
+  /* Brand */
+  --color-yellow: #fde460;
+  --color-yellow-soft: #fff6c7;
+  --color-blue: #5170ff;
+  --color-blue-deep: #2f45d6; /* small blue text on white (AA) */
+  --color-blue-soft: #e6eaff;
+  --color-ink: #000;
+  --color-gray: #b4b4b4;
+  --color-white: #fff;
+
+  /* Vibrant accents (highlights only) */
+  --color-emerald: #00c48c;
+  --color-coral: #ff5a4e;
+  --color-violet: #8b5cf6;
+  --color-cyan: #22d3ee;
+
+  --font-sans: "Inter Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-arabic:
+    "IBM Plex Sans Arabic", "Inter Variable", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-white);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  :lang(ar) body,
+  body:lang(ar) {
+    font-family: var(--font-arabic);
+  }
+
+  ::selection {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* ---------- Scroll reveal (see src/scripts/reveal.ts) ---------- */
+/* Only hide when JS has marked the page ready, so no-JS shows everything. */
+.js [data-reveal] {
+  opacity: 0;
+  translate: 0 28px;
+  filter: blur(6px);
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    translate 0.9s var(--ease-out-expo),
+    filter 0.9s var(--ease-out-expo);
+  transition-delay: calc(var(--reveal-i, 0) * 90ms);
+}
+
+.js [data-reveal="scale"] {
+  translate: 0 0;
+  scale: 0.96;
+  transition-property: opacity, scale, filter;
+}
+
+.js [data-reveal].is-in {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    filter: none;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over component animations */
+    animation-duration: 0.001ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over component animations */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over component transitions */
+    transition-duration: 0.001ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over component transitions */
+    transition-delay: 0s !important;
+  }
+}
+
+/* ---------- Shared bits ---------- */
+.dot-grid {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgb(0 0 0 / 0.09) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-blue-deep);
+}
+
+.eyebrow::before {
+  content: "";
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 2px;
+  background: var(--color-yellow);
+  box-shadow: 0.75rem 0 0 var(--color-blue);
+  margin-inline-end: 0.75rem;
+}
+
+[dir="rtl"] .eyebrow::before {
+  box-shadow: -0.75rem 0 0 var(--color-blue);
+}
+
+.flip-rtl:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/* Animated dashed connectors */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+.flow-line {
+  stroke-dasharray: 4 6;
+  animation: dash-flow 1.6s linear infinite;
+}
+
+@keyframes float-y {
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes marquee-shine {
+  to {
+    background-position: 200% center;
+  }
+}
+
+.text-shine {
+  background: linear-gradient(
+    100deg,
+    var(--color-blue) 0%,
+    var(--color-violet) 35%,
+    var(--color-blue) 55%,
+    var(--color-cyan) 80%,
+    var(--color-blue) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: marquee-shine 6s linear infinite;
+}

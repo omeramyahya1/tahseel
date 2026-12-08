@@ -1,0 +1,48 @@
+---
+import { type Lang, t } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const p = t(lang).pricing;
+---
+
+<section id="pricing" class="px-4 py-12 sm:px-6 lg:px-8" aria-labelledby="pricing-title">
+  <div class="pricing-card relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-yellow px-6 py-16 sm:px-12 lg:py-20" data-reveal="scale">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+      <div class="absolute -end-24 -top-24 size-96 rounded-full bg-white/40 blur-3xl"></div>
+      <svg class="flip-rtl absolute end-0 bottom-0 h-full opacity-[0.12]" viewBox="0 0 369 549" fill="#000">
+        <path d="M2.2 109v185.5H109V42.7zM109 546.5l106.7-66.5V294.5H109zM152.7 68.5V254h106.8V2zM259.5 254v251.8l106.8-66.3V254z"></path>
+      </svg>
+    </div>
+
+    <div class="relative grid items-center gap-10 lg:grid-cols-2">
+      <div data-reveal-group>
+        <p class="eyebrow !text-ink" data-reveal>{p.eyebrow}</p>
+        <h2 id="pricing-title" class="mt-4 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-5xl" data-reveal>{p.title}</h2>
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-ink/75" data-reveal>{p.body}</p>
+      </div>
+      <div class="lg:justify-self-end" data-reveal-group>
+        <ul class="space-y-3">
+          {
+            p.points.map((pt) => (
+              <li class="flex items-center gap-3 rounded-2xl bg-white/60 px-5 py-4 text-lg font-semibold backdrop-blur" data-reveal>
+                <span class="flex size-7 items-center justify-center rounded-full bg-ink text-yellow">
+                  <svg viewBox="0 0 16 16" class="size-4" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                    <path d="M3.5 8.5l3 3 6-7" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </span>
+                {pt}
+              </li>
+            ))
+          }
+        </ul>
+        <a href="#contact" class="mt-6 inline-flex rounded-full bg-ink px-6 py-3.5 font-semibold text-white transition-transform hover:-translate-y-0.5" data-reveal>
+          {p.cta}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

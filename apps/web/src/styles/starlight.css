@@ -1,0 +1,18 @@
+/* Tahseel brand theme for Starlight (/docs/). */
+:root {
+  --sl-font: "Inter Variable", system-ui, sans-serif;
+  --sl-color-accent-low: #1b2152;
+  --sl-color-accent: #5170ff;
+  --sl-color-accent-high: #c9d2ff;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #e3e8ff;
+  --sl-color-accent: #3a55e6;
+  --sl-color-accent-high: #1b2a80;
+}
+
+.site-title img {
+  height: 1.75rem;
+  width: auto;
+}

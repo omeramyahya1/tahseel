@@ -27,6 +27,7 @@ The money flow is **direct**: payer's account → merchant's account. Tahseel ne
 |---|---|
 | Ledger with database-enforced accounting rules | A real bank or rail connection (talks with NTC and EBS are ongoing) |
 | Merchants, pricing, API keys (test and live) | Merchant dashboard, hosted checkout page, ops console (only empty app shells) |
+| Marketing website in Arabic and English, plus a docs site shell ([11](11-marketing-site.md)) | Real contact details, legal pages, partner agreements (the site uses placeholders and says "coming soon") |
 | Payment intents, the full payment lifecycle | Refunds, payouts, reconciliation against bank statements |
 | A **simulated rail** for test mode | Fee billing (fees are recorded, not yet invoiced) |
 | Events, signed webhooks with retries | Production hosting, HSM, separate database roles |
@@ -69,4 +70,8 @@ The money flow is **direct**: payer's account → merchant's account. Tahseel ne
 | **Migration** | A versioned script that changes the database structure (`server/migrations/0000…0011`). |
 | **ADR** | Architecture Decision Record: a short document explaining a big decision and why (`docs/adr/0001…0007`). |
 | **SSRF** | An attack where a server is tricked into calling internal addresses. Webhook URLs are checked to prevent it. |
+| **i18n** | "Internationalisation": making a site work in several languages. The website has Arabic (`/`) and English (`/en/`). |
+| **RTL / LTR** | Right-to-left (Arabic) and left-to-right (English) writing direction. The website flips its layout with the language. |
+| **Astro / Starlight** | Astro builds the website's pages ahead of time. Starlight is its add-on for the developer docs at `/docs/`. |
+| **Reduced motion** | A device setting (`prefers-reduced-motion`) asking websites not to animate. The website respects it. |
 | **ULID** | The ID format used everywhere: unique, and roughly sortable by creation time. Public IDs carry a prefix (`pi_`, `pa_`, `evt_`, `we_`). |

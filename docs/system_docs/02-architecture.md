@@ -9,8 +9,8 @@ What you'll find in the repository:
 ```mermaid
 flowchart TB
   subgraph repo["tahseel/ (one Git repository)"]
-    subgraph apps["apps/ (web front-ends: shells only, so far)"]
-      web["web<br/>marketing + docs site<br/>(Astro, port 4321)"]
+    subgraph apps["apps/ (web front-ends)"]
+      web["web<br/>marketing site ar/en + docs<br/>(Astro, port 4321, built)"]
       dash["dashboard<br/>merchant portal<br/>(React, port 5173)"]
       chk["checkout<br/>hosted payment page<br/>(React, port 5174)"]
       ops["ops<br/>internal console<br/>(React, port 5175)"]
@@ -32,7 +32,7 @@ flowchart TB
   mig --> db
 ```
 
-Today **all the working logic is in `server/`**. The four apps start and show a title, nothing more.
+Today **all the working logic is in `server/`**. The one finished front-end is `apps/web`, the public marketing website, which is static and never calls the API ([11-marketing-site.md](11-marketing-site.md)). The other three apps start and show a title, nothing more.
 
 ## Two processes, one database
 
@@ -184,5 +184,5 @@ classDiagram
 | Database | PostgreSQL 18 (via Podman locally) | Does the queue, the event log and the accounting rules: no extra infrastructure |
 | Database access | Drizzle ORM + postgres.js | Typed queries; plain SQL where precision matters |
 | Validation | Zod | Same rules for request checking and the API docs |
-| Front-ends | React + Vite + Tailwind, Astro for the site | Standard and fast; mostly placeholders today |
+| Front-ends | React + Vite + Tailwind; Astro + Starlight + Tailwind for the website | Standard and fast; the website is built, the apps are placeholders |
 | Lint/format | Biome | One tool, fast |

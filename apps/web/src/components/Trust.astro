@@ -1,0 +1,52 @@
+---
+import { type Lang, t } from "../i18n";
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = t(lang);
+
+const icons = [
+  "M9 12l2 2 4-4M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z", // shield check
+  "M4 5h16v14H4zM4 10h16M10 5v14", // ledger
+  "M15 7a3 3 0 1 0-6 0v3M7 10h10v10H7zM12 14v2", // lock
+  "M8 4h8l4 4v12H4V4h4M8 12h8M8 16h5", // audit doc
+  "M3 12h14M13 7l5 5-5 5M21 5v14", // direct to you
+  "M4 20h16M6 20V10M10 20V10M14 20V10M18 20V10M3 10l9-6 9 6", // bank
+];
+const tints = [
+  "#00c48c",
+  "#5170ff",
+  "#8b5cf6",
+  "#ff5a4e",
+  "#fde460",
+  "#22d3ee",
+];
+---
+
+<section id="trust" class="relative py-24 sm:py-32" aria-labelledby="trust-title">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <SectionHeading id="trust-title" eyebrow={d.trust.eyebrow} title={d.trust.title} subtitle={d.trust.subtitle} center />
+
+    <ul class="mt-16 grid gap-px overflow-hidden rounded-3xl border border-ink/8 bg-ink/8 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
+      {
+        d.trust.items.map((item, i) => (
+          <li class="trust-cell group relative bg-white p-8 transition-colors hover:bg-[#fcfcfa]" data-reveal style={`--tint:${tints[i]}`}>
+            <span class="relative flex size-12 items-center justify-center rounded-2xl">
+              <span class="absolute inset-0 rounded-2xl opacity-15" style="background:var(--tint)"></span>
+              <svg viewBox="0 0 24 24" class="relative size-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d={icons[i]} />
+              </svg>
+            </span>
+            <h3 class="mt-5 text-lg font-semibold">{item.title}</h3>
+            <p class="mt-2 leading-relaxed text-ink/65">{item.body}</p>
+            <span class="trust-bar absolute inset-x-0 bottom-0 h-0.5 origin-left rtl:origin-right scale-x-0 transition-transform duration-500 group-hover:scale-x-100" style="background:var(--tint)"></span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

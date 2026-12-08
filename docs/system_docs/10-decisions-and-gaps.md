@@ -35,7 +35,12 @@ flowchart LR
 - **Expiry:** 15 minutes by default; the merchant can choose between 1 minute and 7 days.
 - **Payer identification:** a Sudanese mobile number (`+249` + 9 digits). Other alias types can come later.
 - **Webhook replay** after a client timeout returns the signing secret again (it's stored encrypted).
-- **Docs:** these plain-language docs are local (gitignored) and regenerated with `/document`.
+- **Docs:** these plain-language docs are regenerated with `/document`. `docs/` is in `.gitignore`, but the files were committed once, so git still tracks them.
+- **Website languages:** Arabic is the default at `/`, English at `/en/`, developer docs English-only at `/docs/`. Routing is by hand, because Astro's language setting would also make the docs Arabic-first. The docs language is `en-US` so Astro doesn't block `/en/` ([11](11-marketing-site.md)).
+- **Website scope:** information only. Contact details but no form, so no backend and no personal data collected. Light mode only.
+- **Website motion:** plain CSS, IntersectionObserver and Canvas, with no animation library. It always respects "reduce motion" and works without JavaScript.
+- **Website fonts:** Inter and IBM Plex Sans Arabic, bundled with the site. The logo's typefaces stay inside the logo.
+- **Partners on the website:** Bankak, Fawry and Cashi are shown with their logos and "coming soon" until each integration is live and CBoS-approved.
 
 ## What's left
 
@@ -55,6 +60,16 @@ flowchart LR
 - [ ] Refunds; fee invoicing; webhook secret rotation, manual redelivery, auto-disable
 - [ ] Fraud and risk rules (`modules/risk`)
 - [ ] Generated merchant SDK (`packages/sdk`)
+
+### Website, before launch
+- [ ] Replace the placeholders: email, phone, WhatsApp, site address `tahseel.example`, API address `api.tahseel.example` in the code samples
+- [ ] Write the Privacy and Terms pages (the footer links point to `#`)
+- [ ] Have a native speaker review the Arabic copy
+- [ ] Get written permission for the Bankak, Fawry and Cashi logos. `fawry.png` is ~200 KB and worth shrinking.
+- [ ] The trust card "Audit logs" says sensitive operations need two-person approval. That is the design, but the ops console that enforces it isn't built yet. Make sure it exists, or soften the wording, before launch.
+- [ ] A share image, if a large social-media preview is wanted (the card is plain `summary` today)
+- [ ] Remove the root `logo/` folder (uncropped originals; the cropped copies are in `apps/web/src/assets/brand/`)
+- [ ] Real developer docs in `/docs/` (today one "Getting started" page)
 
 ### Open questions for the business
 - Is in-country hosting required by CBoS?

@@ -21,7 +21,8 @@ Notes:
 |---|---|
 | `bun run dev:api` | Start the API on port 3000 (restarts on file changes) |
 | `bun run dev:worker` | Start the background worker |
-| `bun run dev:web` / `dev:dashboard` / `dev:checkout` / `dev:ops` | Start a front-end shell |
+| `bun run dev:web` | Start the marketing website and docs on <http://localhost:4321> (`/`, `/en/`, `/docs/`) |
+| `bun run dev:dashboard` / `dev:checkout` / `dev:ops` | Start a front-end shell |
 | `bun run test` | Run all server tests (needs the database up) |
 | `bun run lint` / `bun run format` | Check / fix code style (Biome) |
 | `bun run typecheck` | Type-check every workspace |
@@ -62,5 +63,16 @@ What the tests cover, by area:
 | Events | Written atomically with their job, land in the right partition, can't be truncated |
 
 Several tests are proven to **fail on the old code** (e.g. the endpoint-limit race and the balance overflow), so they really guard against the bug.
+
+### The website
+
+The website has no automated tests. It is checked in three ways:
+- **`bun run typecheck`** runs `astro check`. Among other things, it fails if an English text key is missing.
+- **`bun run build`** must succeed for both languages and the docs.
+- **By eye**, at desktop and phone widths, in both languages:
+  - no sideways scrolling
+  - the language switch and the mobile menu work
+  - with "reduce motion" on, nothing moves and everything is visible
+  - with JavaScript off, all sections and all code tabs show
 
 Gate before calling any change done: `bun run lint`, `bun run typecheck`, `bun run test`.

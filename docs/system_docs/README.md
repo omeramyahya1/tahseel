@@ -2,7 +2,7 @@
 
 These docs explain the whole system in plain language: what it does, how it's built, and how the parts work together. You shouldn't need to read the code. Every diagram is Mermaid, which renders on GitHub and in VS Code (Markdown preview).
 
-> These files are local (the folder is gitignored). They are regenerated with the `/document` command in Claude Code.
+> `docs/` is listed in `.gitignore`, but these files were committed once (commit `aefaf8e`), so git still tracks edits to them. They are regenerated with the `/document` command in Claude Code.
 
 ## The one-minute version
 
@@ -18,6 +18,8 @@ Tahseel is a **payment gateway for Sudan**, like Stripe but for Sudanese bank tr
 The key promise: **a payment is "paid" only when the bank says so.** That replaces today's habit of trusting a screenshot of a transfer receipt.
 
 Today no real bank is connected yet. A **simulated rail** plays the bank's part in test mode.
+
+There is also a public **marketing website** in Arabic and English (`apps/web`) that explains all this to merchants. See [11-marketing-site.md](11-marketing-site.md).
 
 ```mermaid
 flowchart LR
@@ -54,4 +56,5 @@ flowchart LR
 | 8 | [08-security.md](08-security.md) | How keys, secrets, data and webhooks are protected, and what's still open |
 | 9 | [09-running-and-testing.md](09-running-and-testing.md) | How to run it locally, and how it's tested |
 | 10 | [10-decisions-and-gaps.md](10-decisions-and-gaps.md) | The big decisions (ADRs) in one page, plus the to-do list before production |
+| 11 | [11-marketing-site.md](11-marketing-site.md) | The public website: Arabic/English, right-to-left layout, animations, brand and content rules |
 | — | [CHANGELOG.md](CHANGELOG.md) | What was built and changed, in order |
